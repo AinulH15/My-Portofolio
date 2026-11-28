@@ -4,10 +4,11 @@ import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 
-const certificatesData = [
+const CERTIFICATES_DATA = [
   {
     id: 1,
-    title: 'IT Full Stack Developer: Mastering Web Development Blending With Data Science',
+    title:
+      'IT Full Stack Developer: Mastering Web Development Blending With Data Science',
     issuer: 'PT Rakamin Kolektif Madani',
     program: 'MSIB Angkatan 7',
     period: {
@@ -109,7 +110,7 @@ const certificatesData = [
   },
 ]
 
-const achievementsData = [
+const ACHIEVEMENTS_DATA = [
   {
     id: 101,
     title: 'Rancang Bangun Sistem Terbaik',
@@ -174,89 +175,43 @@ const PAGE_TAB_COLORS = [
   '#FAD2E1',
 ]
 
-const SKILL_BADGE_COLORS = [
+const BADGE_COLORS = [
   'bg-[#B8E0D2]',
   'bg-[#D6C6E1]',
   'bg-[#FFE082]',
   'bg-[#FFCACA]',
 ]
 
-function resolveLocaleText(value, lang) {
+function resolveText(value, lang) {
   if (!value) return ''
   if (typeof value === 'string') return value
   return value[lang] || value.id || value.en || ''
 }
 
 export default function CertificateSection() {
-  const langContext = useLanguage()
-  const { t } = langContext
+  const { language, t } = useLanguage()
+  const langKey = language === 'en' ? 'en' : 'id'
 
-  // Deteksi bahasa aktif secara aman dari context atau teks terjemahan
-  const activeLang = useMemo(() => {
-    const rawLang =
-      langContext?.language ||
-      langContext?.lang ||
-      langContext?.locale ||
-      ''
-    if (typeof rawLang === 'string' && rawLang.toLowerCase().startsWith('en')) {
-      return 'en'
-    }
-    if (typeof rawLang === 'string' && rawLang.toLowerCase().startsWith('id')) {
-      return 'id'
-    }
-    if (t?.certificates?.all?.toLowerCase() === 'all') {
-      return 'en'
-    }
-    return 'id'
-  }, [langContext, t])
-
-  const ui = useMemo(() => {
-    if (activeLang === 'en') {
-      return {
-        summary: 'Summary',
-        skills: 'Competencies / Skills',
-        category: 'Category',
-        period: 'Period / Date',
-        credentialId: 'Credential ID',
-        status: 'Status',
-        verified: 'Verified',
-        officialAward: 'Official Award',
-        clickToZoom: 'Click to Zoom',
-        closeZoom: 'Close image zoom',
-        fullCellNote: '✦ Full Details in Cell',
-        selectTabNote: 'Select a bookmark tab on the right',
-      }
-    }
-    return {
-      summary: 'Ringkasan',
-      skills: 'Kompetensi / Skill',
-      category: 'Kategori',
-      period: 'Periode / Tanggal',
-      credentialId: 'Kredensial ID',
-      status: 'Status',
-      verified: 'Terverifikasi',
-      officialAward: 'Penghargaan Resmi',
-      clickToZoom: 'Klik untuk Zoom',
-      closeZoom: 'Tutup zoom gambar',
-      fullCellNote: '✦ Detail Lengkap di Cell',
-      selectTabNote: 'Pilih tab penanda di kanan',
-    }
-  }, [activeLang])
-
-  const [filter, setFilter] = useState('all')
+  const [activeFilter, setActiveFilter] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
   const [zoomedImage, setZoomedImage] = useState(null)
 
-  const allItems = [...certificatesData, ...achievementsData]
+  const allItems = useMemo(
+    () => [...CERTIFICATES_DATA, ...ACHIEVEMENTS_DATA],
+    []
+  )
 
-  const filteredItems =
-    filter === 'all'
-      ? allItems
-      : allItems.filter((item) => item.type === filter)
+  const filteredItems = useMemo(
+    () =>
+      activeFilter === 'all'
+        ? allItems
+        : allItems.filter((item) => item.type === activeFilter),
+    [activeFilter, allItems]
+  )
 
   useEffect(() => {
     setActiveIndex(0)
-  }, [filter])
+  }, [activeFilter])
 
   useEffect(() => {
     if (!zoomedImage) return
@@ -267,161 +222,197 @@ export default function CertificateSection() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [zoomedImage])
 
-  const safeIndex = Math.min(activeIndex, Math.max(filteredItems.length - 1, 0))
-  const currentItem = filteredItems[safeIndex] || allItems[0]
-  const isCert = currentItem.type === 'certificate'
-  const topBarBg = HEADER_COLORS[safeIndex % HEADER_COLORS.length]
-
-  const itemCategory = resolveLocaleText(currentItem.category, activeLang)
-  const itemDescription = resolveLocaleText(currentItem.description, activeLang)
-  const itemPeriod = resolveLocaleText(
-    currentItem.period || currentItem.date || currentItem.year,
-    activeLang
-  )
-
-  const handlePrev = () => {
+  const handlePrevItem = () => {
     setActiveIndex(
       (prev) => (prev - 1 + filteredItems.length) % filteredItems.length
     )
   }
 
-  const handleNext = () => {
+  const handleNextItem = () => {
     setActiveIndex((prev) => (prev + 1) % filteredItems.length)
   }
 
+  const safeIndex = Math.min(activeIndex, Math.max(filteredItems.length - 1, 0))
+  const currentItem = filteredItems[safeIndex] || allItems[0]
+  const isCert = currentItem.type === 'certificate'
+  const topBarBg = HEADER_COLORS[safeIndex % HEADER_COLORS.length]
+
+  const ui = {
+    badge: (
+      t?.certificates?.title ||
+      (langKey === 'en' ? 'CERTIFICATES' : 'SERTIFIKAT')
+    ).toUpperCase(),
+    title:
+      t?.certificates?.title ||
+      (langKey === 'en'
+        ? 'Certificates & Achievements'
+        : 'Sertifikat & Penghargaan'),
+    subtitle:
+      t?.certificates?.subtitle ||
+      (langKey === 'en'
+        ? 'Verified credentials and recognitions displayed directly inside each cell.'
+        : 'Kredensial dan penghargaan dengan detail lengkap langsung di dalam cell.'),
+    allFilter: t?.certificates?.all || (langKey === 'en' ? 'All' : 'Semua'),
+    certFilter:
+      t?.certificates?.certificates ||
+      (langKey === 'en' ? 'Certificates' : 'Sertifikat'),
+    achFilter:
+      t?.certificates?.achievements ||
+      (langKey === 'en' ? 'Achievements' : 'Penghargaan'),
+    certLabel:
+      t?.certificates?.certificate ||
+      (langKey === 'en' ? 'Certificate' : 'Sertifikat'),
+    achLabel:
+      t?.certificates?.achievement ||
+      (langKey === 'en' ? 'Achievement' : 'Penghargaan'),
+    foundLabel:
+      t?.certificates?.found || (langKey === 'en' ? 'items' : 'item'),
+    itemFoundLabel:
+      t?.certificates?.itemFound || (langKey === 'en' ? 'item' : 'item'),
+    summary: langKey === 'en' ? 'Summary' : 'Ringkasan',
+    skills: langKey === 'en' ? 'Competencies / Skills' : 'Kompetensi / Skill',
+    category: langKey === 'en' ? 'Category' : 'Kategori',
+    period: langKey === 'en' ? 'Period / Date' : 'Periode / Tanggal',
+    credentialId: langKey === 'en' ? 'Credential ID' : 'Kredensial ID',
+    status: langKey === 'en' ? 'Status' : 'Status',
+    verified: langKey === 'en' ? 'Verified' : 'Terverifikasi',
+    officialAward: langKey === 'en' ? 'Official Award' : 'Penghargaan Resmi',
+    clickToZoom: langKey === 'en' ? 'Tap to Zoom' : 'Ketuk untuk Zoom',
+    closeZoom: langKey === 'en' ? 'Close image zoom' : 'Tutup zoom gambar',
+    fullCellNote:
+      langKey === 'en' ? '✦ Full Details in Cell' : '✦ Detail Lengkap di Cell',
+    selectTabNote:
+      langKey === 'en'
+        ? 'Use < > or page tabs to switch'
+        : 'Gunakan < > atau tab halaman untuk pindah',
+  }
+
+  const itemCategory = resolveText(currentItem.category, langKey)
+  const itemDescription = resolveText(currentItem.description, langKey)
+  const itemPeriod = resolveText(
+    currentItem.period || currentItem.date || currentItem.year,
+    langKey
+  )
+
   return (
-    <section id="certificates" className="mt-16 md:mt-24 w-full">
-      {/* Header */}
+    <section id="certificates" className="w-full">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true, margin: '-100px' }}
-        className="text-center mb-8 md:mb-10"
+        transition={{ duration: 0.5 }}
+        viewport={{ once: true, margin: '-80px' }}
+        className="text-center mb-6 sm:mb-10"
       >
-        <div className="flex items-center justify-center gap-3 mb-2">
-          <div className="w-8 md:w-10 h-0.5 bg-[#171717]"></div>
-          <span className="px-2.5 py-0.5 bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[2px_2px_0_0_#171717] text-[10px] md:text-xs font-mono-pixel font-bold tracking-wide">
-            ✦ {t.certificates.title.toUpperCase()} ✦
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-2">
+          <div className="w-6 sm:w-10 h-0.5 bg-[#171717]"></div>
+          <span className="px-2.5 py-0.5 bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[2px_2px_0_0_#171717] text-[10px] sm:text-xs font-mono-pixel font-bold tracking-wide">
+            ✦ {ui.badge} ✦
           </span>
-          <div className="w-8 md:w-10 h-0.5 bg-[#171717]"></div>
+          <div className="w-6 sm:w-10 h-0.5 bg-[#171717]"></div>
         </div>
-        <h2 className="text-2xl md:text-4xl font-black text-[#171717] tracking-tight font-mono-pixel">
-          {t.certificates.title}
+        <h2 className="text-2xl sm:text-4xl font-black text-[#171717] tracking-tight font-mono-pixel">
+          {ui.title}
         </h2>
-        <p className="text-[#2C2C2C] text-sm mt-3 font-mono-pixel">
-          {t.certificates.subtitle}
+        <p className="text-[#2C2C2C] text-xs sm:text-sm mt-2 sm:mt-3 font-mono-pixel max-w-2xl mx-auto">
+          {ui.subtitle}
         </p>
       </motion.div>
 
-      <div className="w-full max-w-[1440px] mx-auto px-2 sm:px-4">
+      <div className="w-full max-w-6xl mx-auto">
         {/* Top Filter Tabs */}
-        <div className="flex flex-wrap items-end justify-between gap-2 pl-2 sm:pl-6 pr-2">
-          <div className="flex flex-wrap items-end gap-2">
+        <div className="flex items-end justify-between gap-2 pl-1 sm:pl-6 pr-1">
+          <div className="flex items-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-[2px]">
             {[
-              { key: 'all', label: t.certificates.all, bg: 'bg-[#FFE082]' },
-              {
-                key: 'certificate',
-                label: t.certificates.certificates,
-                bg: 'bg-[#FFCACA]',
-              },
-              {
-                key: 'achievement',
-                label: t.certificates.achievements,
-                bg: 'bg-[#B8E0D2]',
-              },
+              { key: 'all', label: ui.allFilter, bg: 'bg-[#FFE082]' },
+              { key: 'certificate', label: ui.certFilter, bg: 'bg-[#FFCACA]' },
+              { key: 'achievement', label: ui.achFilter, bg: 'bg-[#B8E0D2]' },
             ].map((category) => {
-              const isActive = filter === category.key
+              const isActive = activeFilter === category.key
               return (
                 <button
                   key={category.key}
                   type="button"
-                  onClick={() => setFilter(category.key)}
+                  onClick={() => setActiveFilter(category.key)}
                   className={`
-                    px-4 py-2 rounded-t-xl text-xs md:text-sm font-mono-pixel font-black
-                    transition-all duration-150 flex items-center gap-1.5
+                    px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-t-xl text-xs sm:text-sm font-mono-pixel font-black
+                    transition-all duration-150 flex items-center gap-1.5 shrink-0
                     border-2 border-b-0 border-[#171717] cursor-pointer
                     ${
                       isActive
-                        ? `${category.bg} text-[#171717] translate-y-[2px] z-10 shadow-[3px_-2px_0_0_#171717]`
+                        ? `${category.bg} text-[#171717] translate-y-[2px] z-10 shadow-[2px_-2px_0_0_#171717] sm:shadow-[3px_-2px_0_0_#171717]`
                         : 'bg-white text-[#2C2C2C] hover:bg-[#FFF5E4] opacity-85 hover:opacity-100'
                     }
                   `}
                 >
                   <span>{category.label}</span>
-                  {isActive && <span className="text-xs">✦</span>}
+                  {isActive && <span className="text-[10px]">✦</span>}
                 </button>
               )
             })}
           </div>
 
-          <span className="mb-1.5 px-2.5 py-0.5 bg-white border-2 border-[#171717] rounded-md text-[10px] font-bold text-[#171717] font-mono-pixel">
+          <span className="hidden sm:inline-block mb-1.5 px-2.5 py-0.5 bg-white border-2 border-[#171717] rounded-md text-[10px] font-bold text-[#171717] font-mono-pixel shrink-0">
             {filteredItems.length}{' '}
-            {filteredItems.length === 1
-              ? t.certificates.itemFound
-              : t.certificates.found}
+            {filteredItems.length === 1 ? ui.itemFoundLabel : ui.foundLabel}
           </span>
         </div>
 
-        {/* Buku Tebal Berlapis + Tab Penanda di Sela Halaman Kanan */}
+        {/* Buku Tebal Berlapis + Tab Penanda di Sela Halaman Kanan (Desktop lg+) */}
         <div className="relative flex flex-col lg:flex-row items-stretch">
           <div className="relative z-20 flex-1 w-full">
-            {/* Ketebalan Halaman Buku di Sisi Kanan */}
-            <div className="hidden sm:block absolute top-1.5 bottom-1.5 -right-2.5 w-3 rounded-r-xl bg-[#FFFDF7] border-2 border-l-0 border-[#171717] pointer-events-none" />
-            <div className="hidden sm:block absolute top-3 bottom-3 -right-4 w-2 rounded-r-xl bg-[#FFF8E7] border-2 border-l-0 border-[#171717] pointer-events-none" />
+            <div className="hidden lg:block absolute top-1.5 bottom-1.5 -right-2.5 w-3 rounded-r-xl bg-[#FFFDF7] border-2 border-l-0 border-[#171717] pointer-events-none" />
+            <div className="hidden lg:block absolute top-3 bottom-3 -right-4 w-2 rounded-r-xl bg-[#FFF8E7] border-2 border-l-0 border-[#171717] pointer-events-none" />
 
-            {/* Main Showcase Card ("Halaman Buku" Besar Memenuhi Layar) */}
-            <div className="relative bg-white rounded-2xl border-2 border-[#171717] shadow-[8px_8px_0_0_#171717] overflow-hidden">
-              {/* Top Pastel Bar */}
+            <div className="relative bg-white rounded-2xl border-2 border-[#171717] shadow-[5px_5px_0_0_#171717] sm:shadow-[8px_8px_0_0_#171717] overflow-hidden">
+              {/* Top Header dengan Tombol < dan > */}
               <div
-                className={`px-4 sm:px-7 py-3.5 border-b-2 border-[#171717] flex flex-wrap items-center justify-between gap-2 ${topBarBg}`}
+                className={`px-3.5 sm:px-6 py-2.5 sm:py-3.5 border-b-2 border-[#171717] flex items-center justify-between gap-2 ${topBarBg}`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 bg-white border-2 border-[#171717] rounded-md text-[10px] sm:text-xs font-mono-pixel font-black text-[#171717]">
-                    ITEM 0{safeIndex + 1} / 0{filteredItems.length}
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                  <span className="px-2 py-0.5 bg-white border-2 border-[#171717] rounded-md text-[10px] sm:text-xs font-mono-pixel font-black text-[#171717] shrink-0">
+                    0{safeIndex + 1}/0{filteredItems.length}
                   </span>
-                  <span className="text-xs sm:text-sm font-mono-pixel font-bold text-[#171717]">
-                    • {isCert ? t.certificates.certificate : t.certificates.achievement}
+                  <span className="text-[11px] sm:text-xs font-mono-pixel font-bold text-[#171717] truncate">
+                    • {isCert ? ui.certLabel : ui.achLabel}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 bg-[#FFE082] border-2 border-[#171717] rounded-md text-[10px] sm:text-xs font-mono-pixel font-black text-[#171717]">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <span className="px-2 py-0.5 bg-[#FFE082] border-2 border-[#171717] rounded-md text-[10px] sm:text-xs font-mono-pixel font-black text-[#171717]">
                     {currentItem.year}
                   </span>
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      onClick={handlePrev}
+                      onClick={handlePrevItem}
                       aria-label="Previous certificate"
-                      className="w-8 h-8 bg-white border-2 border-[#171717] rounded-lg font-mono-pixel font-black text-xs hover:bg-[#FFE082] active:translate-y-[1px] cursor-pointer"
+                      className="w-7 h-7 bg-white border-2 border-[#171717] rounded-lg font-mono-pixel font-black text-xs hover:bg-[#FFE082] active:translate-y-[1px] cursor-pointer"
                     >
-                      ←
+                      &lt;
                     </button>
                     <button
                       type="button"
-                      onClick={handleNext}
+                      onClick={handleNextItem}
                       aria-label="Next certificate"
-                      className="w-8 h-8 bg-white border-2 border-[#171717] rounded-lg font-mono-pixel font-black text-xs hover:bg-[#FFE082] active:translate-y-[1px] cursor-pointer"
+                      className="w-7 h-7 bg-white border-2 border-[#171717] rounded-lg font-mono-pixel font-black text-xs hover:bg-[#FFE082] active:translate-y-[1px] cursor-pointer"
                     >
-                      →
+                      &gt;
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* 2-Column Content: Semua Detail Langsung di Cell, Klik Gambar untuk Zoom Gede */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentItem.id}
-                  initial={{ opacity: 0, x: 16 }}
+                  initial={{ opacity: 0, x: 14 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
+                  exit={{ opacity: 0, x: -14 }}
                   transition={{ duration: 0.2 }}
-                  className="grid grid-cols-1 lg:grid-cols-12 min-h-[480px]"
+                  className="grid grid-cols-1 md:grid-cols-12"
                 >
-                  {/* Cell Kiri: Gambar Sertifikat / Penghargaan */}
-                  <div className="lg:col-span-7 p-5 sm:p-8 bg-[#FFFDF7] border-b-2 lg:border-b-0 lg:border-r-2 border-[#171717] flex flex-col justify-between">
+                  {/* Cell Kiri: Gambar Sertifikat / Penghargaan (Klik Zoom Fullscreen) */}
+                  <div className="md:col-span-6 lg:col-span-7 p-3.5 sm:p-6 bg-[#FFFDF7] border-b-2 md:border-b-0 md:border-r-2 border-[#171717] flex flex-col justify-between">
                     <button
                       type="button"
                       onClick={() =>
@@ -431,23 +422,22 @@ export default function CertificateSection() {
                         })
                       }
                       title={ui.clickToZoom}
-                      className="group relative w-full min-h-[320px] sm:min-h-[420px] flex-1 rounded-xl overflow-hidden border-2 border-[#171717] shadow-[5px_5px_0_0_#171717] bg-white p-2 sm:p-4 flex items-center justify-center cursor-zoom-in focus:outline-none"
+                      className="group relative w-full aspect-[4/3] max-h-[420px] rounded-xl overflow-hidden border-2 border-[#171717] shadow-[3px_3px_0_0_#171717] sm:shadow-[4px_4px_0_0_#171717] bg-white p-1.5 sm:p-3 flex items-center justify-center cursor-zoom-in focus:outline-none"
                     >
                       <img
                         src={currentItem.image}
                         alt={currentItem.title}
-                        className="w-full h-full max-h-[560px] object-contain rounded-lg group-hover:scale-[1.02] transition-transform duration-300"
+                        className="w-full h-full object-contain rounded-lg group-hover:scale-[1.02] transition-transform duration-300"
                         loading="lazy"
                       />
-                      <span className="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[2px_2px_0_0_#171717] text-[10px] sm:text-xs font-mono-pixel font-black">
+                      <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[2px_2px_0_0_#171717] text-[10px] font-mono-pixel font-black">
                         🔍 {ui.clickToZoom}
                       </span>
                     </button>
 
-                    {/* Metadata Cell Kiri */}
-                    <div className="mt-4 pt-3 border-t-2 border-dashed border-[#171717] grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[10px] sm:text-xs font-mono-pixel">
-                      <div className="p-2.5 rounded-lg bg-white border border-[#171717]">
-                        <span className="block text-[#666666] font-bold text-[10px] uppercase">
+                    <div className="mt-3 sm:mt-4 pt-3 border-t-2 border-dashed border-[#171717] grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] font-mono-pixel">
+                      <div className="p-2 rounded-lg bg-white border border-[#171717]">
+                        <span className="block text-[#666666] font-bold text-[9px] uppercase">
                           {ui.category}
                         </span>
                         <span className="font-black text-[#171717]">
@@ -455,8 +445,8 @@ export default function CertificateSection() {
                         </span>
                       </div>
 
-                      <div className="p-2.5 rounded-lg bg-white border border-[#171717]">
-                        <span className="block text-[#666666] font-bold text-[10px] uppercase">
+                      <div className="p-2 rounded-lg bg-white border border-[#171717]">
+                        <span className="block text-[#666666] font-bold text-[9px] uppercase">
                           {ui.period}
                         </span>
                         <span className="font-black text-[#171717]">
@@ -464,9 +454,11 @@ export default function CertificateSection() {
                         </span>
                       </div>
 
-                      <div className="p-2.5 rounded-lg bg-white border border-[#171717]">
-                        <span className="block text-[#666666] font-bold text-[10px] uppercase">
-                          {currentItem.credential ? ui.credentialId : ui.status}
+                      <div className="p-2 rounded-lg bg-white border border-[#171717]">
+                        <span className="block text-[#666666] font-bold text-[9px] uppercase">
+                          {currentItem.credential
+                            ? ui.credentialId
+                            : ui.status}
                         </span>
                         <span className="font-black text-[#171717] break-all">
                           {currentItem.credential ||
@@ -476,26 +468,26 @@ export default function CertificateSection() {
                     </div>
                   </div>
 
-                  {/* Cell Kanan: Detail Lengkap Langsung di Dalam Cell */}
-                  <div className="lg:col-span-5 p-5 sm:p-8 flex flex-col justify-between bg-white">
+                  {/* Cell Kanan: Detail Lengkap Langsung di Cell */}
+                  <div className="md:col-span-6 lg:col-span-5 p-4 sm:p-6 lg:p-7 flex flex-col justify-between bg-white">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-                        <span className="px-2.5 py-1 rounded-md bg-[#FFF8E7] border border-[#171717] text-[10px] sm:text-xs font-bold text-[#171717] font-mono-pixel">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#FFF8E7] border border-[#171717] text-[10px] sm:text-xs font-bold text-[#171717] font-mono-pixel">
                           {currentItem.issuer || currentItem.organization}
                         </span>
                         {currentItem.program && (
-                          <span className="px-2.5 py-1 rounded-md bg-[#FFE082] border border-[#171717] text-[10px] sm:text-xs font-black text-[#171717] font-mono-pixel">
+                          <span className="px-2 py-0.5 rounded-md bg-[#FFE082] border border-[#171717] text-[10px] sm:text-xs font-black text-[#171717] font-mono-pixel">
                             {currentItem.program}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#171717] font-mono-pixel leading-snug mb-4">
+                      <h3 className="text-lg sm:text-2xl font-black text-[#171717] font-mono-pixel leading-snug mb-3 sm:mb-4">
                         {currentItem.title}
                       </h3>
 
-                      <div className="p-4 rounded-xl bg-[#FFF8E7] border-2 border-[#171717] mb-5">
-                        <span className="block text-[10px] font-mono-pixel font-black uppercase text-[#666666] mb-1.5">
+                      <div className="p-3 sm:p-4 rounded-xl bg-[#FFF8E7] border-2 border-[#171717] mb-4">
+                        <span className="block text-[10px] font-mono-pixel font-black uppercase text-[#666666] mb-1">
                           {ui.summary}
                         </span>
                         <p className="text-xs sm:text-sm text-[#171717] font-mono-pixel leading-relaxed">
@@ -505,15 +497,15 @@ export default function CertificateSection() {
 
                       {currentItem.skills && currentItem.skills.length > 0 && (
                         <div>
-                          <span className="block text-[10px] sm:text-xs font-mono-pixel font-black uppercase text-[#2C2C2C] mb-2">
+                          <span className="block text-[10px] sm:text-xs font-mono-pixel font-black uppercase text-[#2C2C2C] mb-1.5">
                             {ui.skills}
                           </span>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-1.5">
                             {currentItem.skills.map((skill, i) => (
                               <span
                                 key={i}
-                                className={`text-[10px] sm:text-xs px-3 py-1 rounded-lg ${
-                                  SKILL_BADGE_COLORS[i % SKILL_BADGE_COLORS.length]
+                                className={`text-[10px] sm:text-xs px-2.5 py-1 rounded-lg ${
+                                  BADGE_COLORS[i % BADGE_COLORS.length]
                                 } text-[#171717] border-2 border-[#171717] font-bold font-mono-pixel shadow-[2px_2px_0_0_#171717]`}
                               >
                                 {skill}
@@ -524,7 +516,7 @@ export default function CertificateSection() {
                       )}
                     </div>
 
-                    <div className="mt-6 pt-3 border-t-2 border-dashed border-[#171717] flex items-center justify-between text-[10px] sm:text-xs font-mono-pixel text-[#2C2C2C]">
+                    <div className="mt-5 pt-3 border-t-2 border-dashed border-[#171717] flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-pixel text-[#2C2C2C]">
                       <span className="font-bold">{ui.fullCellNote}</span>
                       <span>{ui.selectTabNote}</span>
                     </div>
@@ -534,7 +526,7 @@ export default function CertificateSection() {
             </div>
           </div>
 
-          {/* Tab Penanda Warna-Warni Terselip di Sela Ketebalan Halaman Kanan */}
+          {/* Tab Penanda Warna-Warni di Sisi Kanan (Hanya Desktop lg+) */}
           <div className="hidden lg:flex flex-col justify-evenly py-8 pl-2 z-10 shrink-0">
             {filteredItems.map((item, idx) => {
               const isSelected = idx === safeIndex
@@ -562,26 +554,6 @@ export default function CertificateSection() {
               )
             })}
           </div>
-
-          {/* Fallback di Layar Kecil / Tablet */}
-          <div className="flex lg:hidden flex-wrap items-center gap-2 mt-4">
-            {filteredItems.map((item, idx) => {
-              const isSelected = idx === safeIndex
-              const badgeColor = PAGE_TAB_COLORS[idx % PAGE_TAB_COLORS.length]
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  style={{ backgroundColor: isSelected ? badgeColor : '#FFFFFF' }}
-                  className="px-3 py-1.5 rounded-lg border-2 border-[#171717] shadow-[2px_2px_0_0_#171717] font-mono-pixel text-[10px] font-black text-[#171717] cursor-pointer"
-                >
-                  0{idx + 1} • {item.title}
-                </button>
-              )
-            })}
-          </div>
         </div>
       </div>
 
@@ -594,13 +566,13 @@ export default function CertificateSection() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={() => setZoomedImage(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+            className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
           >
             <button
               type="button"
               onClick={() => setZoomedImage(null)}
               aria-label={ui.closeZoom}
-              className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[4px_4px_0_0_#171717] hover:bg-[#FFCACA] active:translate-x-[1px] active:translate-y-[1px] font-mono-pixel text-lg sm:text-xl font-black flex items-center justify-center cursor-pointer"
+              className="fixed top-3 right-3 sm:top-6 sm:right-6 z-[80] w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#FFE082] text-[#171717] border-2 border-[#171717] shadow-[3px_3px_0_0_#171717] hover:bg-[#FFCACA] active:translate-x-[1px] active:translate-y-[1px] font-mono-pixel text-base sm:text-xl font-black flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -611,7 +583,7 @@ export default function CertificateSection() {
               exit={{ scale: 0.94, opacity: 0 }}
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full h-full max-w-[96vw] max-h-[90vh] flex items-center justify-center"
+              className="w-full h-full max-w-[96vw] max-h-[88vh] flex items-center justify-center"
             >
               <img
                 src={zoomedImage.src}
