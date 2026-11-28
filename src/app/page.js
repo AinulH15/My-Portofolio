@@ -9,6 +9,141 @@ import { motion } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 import ChatBot from './components/ChatBot'
 
+/* ============================================================
+   DATA PROYEK (EN + ID digabung jadi satu array)
+   ============================================================ */
+const PROJECTS_DATA = [
+  {
+    id: 1,
+    title: 'ExcelMate',
+    subtitle: {
+      en: 'Interactive Excel Learning Platform',
+      id: 'Platform Belajar Excel Interaktif',
+    },
+    image: '/asset/excelmate/1.png',
+    role: 'FullStack Developer',
+    year: '2026',
+    techStack: ['Next.js', 'Laravel', 'MySQL', 'Neo-Brutalism'],
+    techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]', 'bg-[#E99B9B]'],
+    description: {
+      en: 'Interactive web-based Microsoft Excel learning platform with mock spreadsheet simulations, step-by-step guided practice, and quizzes.',
+      id: 'Platform belajar Microsoft Excel berbasis web interaktif dengan simulasi spreadsheet tiruan, guided practice langkah demi langkah, dan kuis.',
+    },
+    type: 'excelmate',
+    hasTabs: false,
+    link: 'https://excelmate.my.id',
+    pictureImages: Array.from({ length: 5 }, (_, i) => `/asset/excelmate/${i + 1}.png`),
+  },
+  {
+    id: 2,
+    title: 'Medipulse',
+    image: '/asset/Medipulse.png',
+    role: 'UI/UX Designer',
+    year: '2024',
+    techStack: ['Figma', 'UI/UX Design', 'Prototyping'],
+    techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'],
+    figmaLink: 'https://www.figma.com/design/PTR9lvXDvfh8qNV1rZwTys/Web-Pengingat-Obat?node-id=0-1&t=lnfPDjfkOsK0BSGJ-1',
+    description: {
+      en: 'Medipulse is a medication reminder website interface designed with a clean and user-friendly approach to help users manage medication schedules and monitor daily health activities.',
+      id: 'Medipulse adalah antarmuka website pengingat obat yang dirancang dengan pendekatan bersih dan ramah pengguna untuk membantu mengelola jadwal minum obat dan memantau aktivitas kesehatan harian.',
+    },
+    type: 'medipulse',
+    hasTabs: true,
+    wireframeImages: Array.from({ length: 27 }, (_, i) => `/asset/wireframe/${i + 1}.png`),
+    mockupImages: Array.from({ length: 23 }, (_, i) => `/asset/medipulse${i + 1}.png`),
+    implementationImages: Array.from({ length: 22 }, (_, i) => `/asset/implementasi/${i + 1}.png`),
+  },
+  {
+    id: 3,
+    title: 'PADI',
+    subtitle: {
+      en: 'Pencarian Arsip dan Dokumen Informasi',
+      id: 'Pencarian Arsip dan Dokumen Informasi',
+    },
+    image: '/asset/Padi.png',
+    role: 'Fullstack Developer',
+    year: '2025',
+    techStack: ['Java Spring Boot', 'HTML/CSS/JS'],
+    techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'],
+    description: {
+      en: 'Web-based land book search system designed to simplify document searching and borrowing processes.',
+      id: 'Sistem pencarian buku tanah berbasis web yang dirancang untuk menyederhanakan proses pencarian dan peminjaman dokumen.',
+    },
+    type: 'padi',
+    hasTabs: false,
+    pictureImages: ['/asset/padi1.png', '/asset/padi2.png', '/asset/padi3.png'],
+  },
+  {
+    id: 4,
+    title: 'Jokkaki',
+    image: '/asset/Jokkaki.png',
+    role: 'Fullstack Developer',
+    year: '2025',
+    techStack: ['HTML', 'CSS', 'JS'],
+    techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]'],
+    description: {
+      en: 'Interactive tourism polling website that allows users to vote for tourist destinations and view polling results.',
+      id: 'Website polling wisata interaktif yang memungkinkan pengguna untuk memilih destinasi wisata dan melihat hasil polling.',
+    },
+    type: 'jokkaki',
+    hasTabs: false,
+    pictureImages: Array.from({ length: 16 }, (_, i) => `/asset/jokkaki${i + 1}.png`),
+  },
+]
+
+/* ============================================================
+   KOMPONEN KECIL REUSABLE (lokal dalam file ini)
+   ============================================================ */
+
+// 5 titik dekorasi (dipakai di Contact & Footer)
+function Dots() {
+  return (
+    <div className="flex justify-center gap-1">
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="w-1 h-1 bg-[#E99B9B] rounded-full"></div>
+      ))}
+    </div>
+  )
+}
+
+// Header section dengan garis + label ✦ ... ✦
+function SectionHeader({ label, title, subtitle }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true, margin: '-100px' }}
+      className="text-center mb-8 md:mb-10"
+    >
+      <div className="flex items-center justify-center gap-3 mb-2">
+        <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
+        <span className="text-[#E99B9B] text-[10px] md:text-xs font-mono-pixel tracking-wide">✦ {label} ✦</span>
+        <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
+      </div>
+      <h2 className="text-2xl md:text-4xl font-black text-[#2C2C2C] tracking-tight font-mono-pixel">{title}</h2>
+      {subtitle && <p className="text-[#6B6B6B] text-sm mt-3 font-mono-pixel">{subtitle}</p>}
+    </motion.div>
+  )
+}
+
+// Tombol link luar (Kunjungi Website / Figma)
+function ExternalLinkButton({ href, children }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-full hover:bg-[#333] transition-all duration-300 text-sm font-mono-pixel font-bold border-2 border-black"
+    >
+      {children} <span>↗</span>
+    </a>
+  )
+}
+
+/* ============================================================
+   KOMPONEN UTAMA
+   ============================================================ */
 export default function Home() {
   const { language, t } = useLanguage()
   const [displayText, setDisplayText] = useState('')
@@ -22,6 +157,7 @@ export default function Home() {
 
   const fullName = 'Ainul Hidayah'
 
+  // Typewriter effect
   useEffect(() => {
     if (isAnimating && currentIndex < fullName.length) {
       const timer = setTimeout(() => {
@@ -38,134 +174,12 @@ export default function Home() {
     }
   }, [currentIndex, isAnimating, fullName])
 
-  // Project data bilingual
-  const getProjects = () => {
-    const projectsData = {
-      en: [
-        {
-          id: 1,
-          title: 'ExcelMate',
-          subtitle: 'Interactive Excel Learning Platform',
-          image: '/asset/excelmate/1.png', 
-          role: 'Frontend Developer',
-          year: '2026',
-          techStack: ['Next.js', 'Laravel', 'MySQL', 'Neo-Brutalism'],
-          techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]', 'bg-[#E99B9B]'], // Warna pastel
-          description: 'Interactive web-based Microsoft Excel learning platform with mock spreadsheet simulations, step-by-step guided practice, and quizzes.',
-          type: 'excelmate',
-          hasTabs: false,
-          link: 'https://excelmate.my.id',
-          pictureImages: Array.from({ length: 5 }, (_, i) => `/asset/excelmate/${i + 1}.png`)
-        },
-        {
-          id: 2,
-          title: 'Medipulse',
-          image: '/asset/Medipulse.png',
-          role: 'UI/UX Designer',
-          year: '2024',
-          techStack: ['Figma', 'UI/UX Design', 'Prototyping'],
-          techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'], // Pink pastel
-          figmaLink: 'https://www.figma.com/design/PTR9lvXDvfh8qNV1rZwTys/Web-Pengingat-Obat?node-id=0-1&t=lnfPDjfkOsK0BSGJ-1',
-          description: 'Medipulse is a medication reminder website interface designed with a clean and user-friendly approach to help users manage medication schedules and monitor daily health activities.',
-          type: 'medipulse',
-          hasTabs: true,
-          wireframeImages: Array.from({ length: 27 }, (_, i) => `/asset/wireframe/${i + 1}.png`),
-          mockupImages: Array.from({ length: 23 }, (_, i) => `/asset/medipulse${i + 1}.png`),
-          implementationImages: Array.from({ length: 22 }, (_, i) => `/asset/implementasi/${i + 1}.png`)
-        },
-        {
-          id: 3,
-          title: 'PADI',
-          subtitle: 'Pencarian Arsip dan Dokumen Informasi',
-          image: '/asset/Padi.png',
-          role: 'Fullstack Developer',
-          year: '2025',
-          techStack: ['Java Spring Boot', 'HTML/CSS/JS'],
-          techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'], // Pink pastel
-          description: 'Web-based land book search system designed to simplify document searching and borrowing processes.',
-          type: 'padi',
-          hasTabs: false,
-          pictureImages: ['/asset/padi1.png', '/asset/padi2.png', '/asset/padi3.png']
-        },
-        {
-          id: 4,
-          title: 'Jokkaki',
-          image: '/asset/Jokkaki.png',
-          role: 'Fullstack Developer',
-          year: '2025',
-          techStack: ['HTML', 'CSS', 'JS'],
-          techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]'], // Warna pastel beda
-          description: 'Interactive tourism polling website that allows users to vote for tourist destinations and view polling results.',
-          type: 'jokkaki',
-          hasTabs: false,
-          pictureImages: Array.from({ length: 16 }, (_, i) => `/asset/jokkaki${i + 1}.png`)
-        }
-      ],
-      id: [
-        {
-          id: 1,
-          title: 'ExcelMate',
-          subtitle: 'Platform Belajar Excel Interaktif',
-          image: '/asset/excelmate/1.png',
-          role: 'Frontend Developer',
-          year: '2024',
-          techStack: ['Next.js', 'Laravel', 'MySQL', 'Neo-Brutalism'],
-          techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]', 'bg-[#E99B9B]'], // Warna pastel
-          description: 'Platform belajar Microsoft Excel berbasis web interaktif dengan simulasi spreadsheet tiruan, guided practice langkah demi langkah, dan kuis.',
-          type: 'excelmate',
-          hasTabs: false,
-          link: 'https://excelmate.my.id',
-          pictureImages: Array.from({ length: 5 }, (_, i) => `/asset/excelmate/${i + 1}.png`)
-        },
-        {
-          id: 2,
-          title: 'Medipulse',
-          image: '/asset/Medipulse.png',
-          role: 'UI/UX Designer',
-          year: '2024',
-          techStack: ['Figma', 'UI/UX Design', 'Prototyping'],
-          techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'], // Pink pastel
-          figmaLink: 'https://www.figma.com/design/PTR9lvXDvfh8qNV1rZwTys/Web-Pengingat-Obat?node-id=0-1&t=lnfPDjfkOsK0BSGJ-1',
-          description: 'Medipulse adalah antarmuka website pengingat obat yang dirancang dengan pendekatan bersih dan ramah pengguna untuk membantu mengelola jadwal minum obat dan memantau aktivitas kesehatan harian.',
-          type: 'medipulse',
-          hasTabs: true,
-          wireframeImages: Array.from({ length: 27 }, (_, i) => `/asset/wireframe/${i + 1}.png`),
-          mockupImages: Array.from({ length: 23 }, (_, i) => `/asset/medipulse${i + 1}.png`),
-          implementationImages: Array.from({ length: 22 }, (_, i) => `/asset/implementasi/${i + 1}.png`)
-        },
-        {
-          id: 3,
-          title: 'PADI',
-          subtitle: 'Pencarian Arsip dan Dokumen Informasi',
-          image: '/asset/Padi.png',
-          role: 'Fullstack Developer',
-          year: '2025',
-          techStack: ['Java Spring Boot', 'HTML/CSS/JS'],
-          techColors: ['bg-[#E99B9B]/20', 'bg-[#E99B9B]/20'], // Pink pastel
-          description: 'Sistem pencarian buku tanah berbasis web yang dirancang untuk menyederhanakan proses pencarian dan peminjaman dokumen.',
-          type: 'padi',
-          hasTabs: false,
-          pictureImages: ['/asset/padi1.png', '/asset/padi2.png', '/asset/padi3.png']
-        },
-        {
-          id: 4,
-          title: 'Jokkaki',
-          image: '/asset/Jokkaki.png',
-          role: 'Fullstack Developer',
-          year: '2025',
-          techStack: ['HTML', 'CSS', 'JS'],
-          techColors: ['bg-[#B8E0D2]', 'bg-[#D6C6E1]', 'bg-[#FFE082]'], // Warna pastel beda
-          description: 'Website polling wisata interaktif yang memungkinkan pengguna untuk memilih destinasi wisata dan melihat hasil polling.',
-          type: 'jokkaki',
-          hasTabs: false,
-          pictureImages: Array.from({ length: 16 }, (_, i) => `/asset/jokkaki${i + 1}.png`)
-        }
-      ]
-    }
-    return projectsData[language]
-  }
-
-  const projects = getProjects()
+  // Proyek sesuai bahasa
+  const projects = PROJECTS_DATA.map(p => ({
+    ...p,
+    subtitle: p.subtitle ? p.subtitle[language] : undefined,
+    description: p.description[language],
+  }))
 
   const closePopup = () => {
     setSelectedProject(null)
@@ -173,15 +187,27 @@ export default function Home() {
     setShowPictureGrid(false)
   }
 
+  const openProject = (project) => {
+    setActiveTab('wireframe')
+    setShowPictureGrid(false)
+    setSelectedProject(project)
+  }
+
   const getCurrentImages = () => {
-    if (!selectedProject) return []
-    if (selectedProject.type === 'medipulse') {
-      if (activeTab === 'wireframe') return selectedProject.wireframeImages
-      if (activeTab === 'mockup') return selectedProject.mockupImages
-      if (activeTab === 'implementation') return selectedProject.implementationImages
-    }
+    if (!selectedProject || selectedProject.type !== 'medipulse') return []
+    if (activeTab === 'wireframe') return selectedProject.wireframeImages
+    if (activeTab === 'mockup') return selectedProject.mockupImages
+    if (activeTab === 'implementation') return selectedProject.implementationImages
     return []
   }
+
+  const tabLabels = {
+    wireframe: t.projects.wireframe,
+    mockup: t.projects.mockup,
+    implementation: t.projects.implementation,
+  }
+
+  const isGalleryProject = ['padi', 'jokkaki', 'excelmate'].includes(selectedProject?.type)
 
   return (
     <>
@@ -239,42 +265,31 @@ export default function Home() {
             </motion.div>
           </section>
 
-          {/* PARADE KUCING - HOME */}
           <HorizontalCatParade sectionId="home" />
 
           {/* PROJECTS SECTION */}
           <section id="projects" className="mt-16 md:mt-24">
-            <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true, margin: "-100px" }} className="text-center mb-8 md:mb-10">
-              <div className="flex items-center justify-center gap-3 mb-2">
-                <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
-                <span className="text-[#E99B9B] text-[10px] md:text-xs font-mono-pixel tracking-wide">✦ {t.projects.title.toUpperCase()} ✦</span>
-                <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
-              </div>
-              <h2 className="text-2xl md:text-4xl font-black text-[#2C2C2C] tracking-tight font-mono-pixel">{t.projects.title}</h2>
-            </motion.div>
+            <SectionHeader label={t.projects.title.toUpperCase()} title={t.projects.title} />
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
               {projects.map((project, idx) => (
-                <motion.div key={project.id} initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: idx * 0.15 }} viewport={{ once: true, margin: "-80px" }} className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border border-[#F0E8DC]">
-                  
-                  {/* GAMBAR KARTU */}
+                <motion.div key={project.id} initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: idx * 0.15 }} viewport={{ once: true, margin: '-80px' }} className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer border border-[#F0E8DC]">
                   <div className="h-40 md:h-48 relative overflow-hidden bg-[#FFF8E7]">
                     <img src={project.image} alt={project.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-1.5 py-0.5 md:px-2 md:py-0.5 rounded-md text-[9px] md:text-[10px] font-mono-pixel text-[#E99B9B] font-bold shadow-sm">
                       {project.year}
                     </div>
                   </div>
-                  
+
                   <div className="p-4 md:p-5">
                     <h3 className="text-base md:text-lg font-black text-[#2C2C2C] mb-1 font-mono-pixel">{project.title}</h3>
                     {project.subtitle && (
                       <p className="text-[9px] md:text-[10px] text-[#8B7355] mb-2 font-mono-pixel">{project.subtitle}</p>
                     )}
-                    
-                    {/* BADGE TEKNOLOGI */}
+
                     <div className="flex flex-wrap gap-1 mb-3">
                       {project.techStack.slice(0, 3).map((tech, i) => (
-                        <span key={i} className={`text-[8px] px-1.5 py-0.5 rounded text-black border border-black font-medium font-mono-pixel ${project.techColors && project.techColors[i] ? project.techColors[i] : 'bg-[#F5F0E8]'}`}>
+                        <span key={i} className={`text-[8px] px-1.5 py-0.5 rounded text-black border border-black font-medium font-mono-pixel ${project.techColors?.[i] || 'bg-[#F5F0E8]'}`}>
                           {tech}
                         </span>
                       ))}
@@ -282,11 +297,11 @@ export default function Home() {
                         <span className="text-[8px] text-[#8B7355] font-mono-pixel flex items-center">+{project.techStack.length - 3}</span>
                       )}
                     </div>
-                    
+
                     <p className="text-[#6B6B6B] text-[10px] md:text-xs mb-3 line-clamp-2 font-mono-pixel">
                       {project.description.substring(0, 100)}...
                     </p>
-                    <button onClick={() => setSelectedProject(project)} className="inline-flex items-center gap-1 text-[#E99B9B] font-bold hover:text-[#d48484] transition-colors group/btn text-[10px] md:text-xs font-mono-pixel">
+                    <button onClick={() => openProject(project)} className="inline-flex items-center gap-1 text-[#E99B9B] font-bold hover:text-[#d48484] transition-colors group/btn text-[10px] md:text-xs font-mono-pixel">
                       <span>{t.projects.viewDetails}</span>
                       <span className="group-hover/btn:translate-x-1 transition-transform">→</span>
                     </button>
@@ -296,33 +311,21 @@ export default function Home() {
             </div>
           </section>
 
-          {/* PARADE KUCING - PROJECTS */}
           <HorizontalCatParade sectionId="projects" />
 
-          {/* CERTIFICATES SECTION */}
+          {/* CERTIFICATES */}
           <CertificateSection />
 
-          {/* PARADE KUCING - CERTIFICATES */}
           <HorizontalCatParade sectionId="certificates" />
 
           {/* CONTACT SECTION */}
           <section id="contact" className="mt-16 md:mt-24 mb-12 md:mb-20">
-            <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true, margin: "-100px" }} className="text-center mb-8 md:mb-10">
-              <div className="flex items-center justify-center gap-3 mb-2">
-                <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
-                <span className="text-[#E99B9B] text-[10px] md:text-xs font-mono-pixel tracking-wide">✦ CONTACT ✦</span>
-                <div className="w-8 md:w-10 h-px bg-[#E99B9B]"></div>
-              </div>
-              <h2 className="text-2xl md:text-4xl font-black text-[#2C2C2C] tracking-tight font-mono-pixel">{t.contact.title}</h2>
-              <p className="text-[#6B6B6B] text-sm mt-3 font-mono-pixel">{t.contact.subtitle}</p>
-            </motion.div>
+            <SectionHeader label="CONTACT" title={t.contact.title} subtitle={t.contact.subtitle} />
 
-            <motion.div initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }} viewport={{ once: true, margin: "-80px" }} className="max-w-2xl mx-auto">
+            <motion.div initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }} viewport={{ once: true, margin: '-80px' }} className="max-w-2xl mx-auto">
               <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-[#F0E8DC]">
-                <div className="flex justify-center gap-1 mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-1 h-1 bg-[#E99B9B] rounded-full"></div>
-                  ))}
+                <div className="mb-6">
+                  <Dots />
                 </div>
                 <div className="space-y-3">
                   <a href="mailto:ainulhidayah16@gmail.com" className="flex items-center gap-3 md:gap-4 p-3 bg-[#F5F0E8] rounded-xl hover:shadow-md transition-all duration-300 group border border-transparent hover:border-[#E99B9B]">
@@ -356,22 +359,17 @@ export default function Home() {
             </motion.div>
           </section>
 
-          {/* PARADE KUCING - CONTACT */}
           <HorizontalCatParade sectionId="contact" />
-
         </div>
       </main>
 
-       {/* CHATBOT */}
-       <ChatBot />
+      <ChatBot />
 
       {/* FOOTER */}
       <motion.footer initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="bg-[#2C2C2C] text-white py-6">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="flex justify-center gap-1 mb-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="w-1 h-1 bg-[#E99B9B] rounded-full"></div>
-            ))}
+          <div className="mb-3">
+            <Dots />
           </div>
           <p className="text-[9px] md:text-[10px] text-white/50 font-mono-pixel tracking-wide">
             © 2026 AINUL HIDAYAH — {t.footer}
@@ -382,11 +380,11 @@ export default function Home() {
       {/* POPUP PROJECT */}
       {selectedProject && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto" onClick={closePopup}>
-          <motion.div initial={{ opacity: 0, scale: 0.9, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.3 }} 
+          <motion.div initial={{ opacity: 0, scale: 0.9, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.3 }}
             className="relative border-4 border-black rounded-2xl shadow-2xl w-[95%] max-w-3xl bg-[#FFF8E7] mt-14"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Kucing di atas popup (Hanya muncul jika BUKAN ExcelMate) */}
+            {/* Kucing di atas popup (bukan ExcelMate) */}
             {selectedProject.type !== 'excelmate' && (
               <div className="absolute -top-14 left-1/2 transform -translate-x-1/2 flex gap-4 z-20">
                 <div className="bg-white rounded-full p-2 shadow-md border-2" style={{ borderColor: '#FF9AA2' }}>
@@ -410,39 +408,31 @@ export default function Home() {
 
             {/* BODY MODAL */}
             <div className="p-6 max-h-[55vh] overflow-y-auto">
-              {/* DESCRIPTION */}
               <div className="mb-6">
                 <p className="text-xs md:text-sm text-black opacity-80 font-mono-pixel leading-relaxed">
                   {selectedProject.description}
                 </p>
               </div>
 
-              {/* TECH STACK (Gaya Baru: Warna Pastel Border Hitam) */}
               <div className="mb-6">
                 <div className="flex flex-wrap gap-2">
                   {selectedProject.techStack.map((tech, idx) => (
-                    <span key={idx} className={`px-3 py-1 text-xs font-mono-pixel font-medium rounded-full border-2 border-black text-black ${selectedProject.techColors && selectedProject.techColors[idx] ? selectedProject.techColors[idx] : 'bg-[#F5F0E8]'}`}>
+                    <span key={idx} className={`px-3 py-1 text-xs font-mono-pixel font-medium rounded-full border-2 border-black text-black ${selectedProject.techColors?.[idx] || 'bg-[#F5F0E8]'}`}>
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* LINK WEBSITE */}
               {selectedProject.link && (
                 <div className="mb-6">
-                  <a href={selectedProject.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-full hover:bg-[#333] transition-all duration-300 text-sm font-mono-pixel font-bold border-2 border-black">
-                    Kunjungi Website <span>↗</span>
-                  </a>
+                  <ExternalLinkButton href={selectedProject.link}>Kunjungi Website</ExternalLinkButton>
                 </div>
               )}
 
-              {/* FIGMA LINK */}
               {selectedProject.figmaLink && (
                 <div className="mb-6">
-                  <a href={selectedProject.figmaLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-full hover:bg-[#333] transition-all duration-300 text-sm font-mono-pixel font-bold border-2 border-black">
-                    🎨 {t.projects.figmaButton} <span>↗</span>
-                  </a>
+                  <ExternalLinkButton href={selectedProject.figmaLink}>🎨 {t.projects.figmaButton}</ExternalLinkButton>
                 </div>
               )}
 
@@ -452,7 +442,7 @@ export default function Home() {
                   <div className="flex gap-2 flex-wrap mb-4">
                     {['wireframe', 'mockup', 'implementation'].map((tab) => (
                       <button key={tab} onClick={() => { setActiveTab(tab); setShowPictureGrid(true); }} className={`px-4 py-2 rounded-xl transition-all font-bold capitalize text-xs border-2 border-black ${activeTab === tab ? 'bg-[#E99B9B] text-black' : 'bg-white text-black hover:bg-gray-100'}`}>
-                        {tab === 'wireframe' ? t.projects.wireframe : tab === 'mockup' ? t.projects.mockup : t.projects.implementation}
+                        {tabLabels[tab]}
                       </button>
                     ))}
                   </div>
@@ -475,8 +465,8 @@ export default function Home() {
                 </div>
               )}
 
-              {/* GALLERY FOTO (PADI, JOKKAKI, & EXCELMATE) */}
-              {(selectedProject.type === 'padi' || selectedProject.type === 'jokkaki' || selectedProject.type === 'excelmate') && (
+              {/* GALLERY (PADI / JOKKAKI / EXCELMATE) */}
+              {isGalleryProject && (
                 <div className="mb-6 border-t-2 border-black pt-4">
                   <h4 className="text-lg font-bold text-black mb-4 font-mono-pixel">Screenshot Aplikasi</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
