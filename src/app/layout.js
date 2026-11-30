@@ -1,5 +1,7 @@
+
 import './globals.css'
 import { LanguageProvider } from '@/context/LanguageContext'
+import { Analytics } from '@vercel/analytics/next'
 
 export const metadata = {
   title: 'Ainul Hidayah - Portfolio',
@@ -13,6 +15,7 @@ export default function RootLayout({ children }) {
         <LanguageProvider>
           {children}
         </LanguageProvider>
+        <Analytics />
       </body>
     </html>
   )
