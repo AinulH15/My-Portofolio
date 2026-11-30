@@ -60,17 +60,20 @@ const PROJECTS_DATA = [
     ],
     gallery: [
       ...Array.from({ length: 27 }, (_, i) => ({
-        src: `/asset/wireframe/${i + 1}.png`,
+        src: `/asset/Wireframe/${i + 1}.png`,
+        fallbacks: [`/asset/wireframe/${i + 1}.png`, '/asset/Medipulse.png'],
         modeKey: 'wireframe',
         label: { en: `Wireframe ${i + 1}`, id: `Wireframe ${i + 1}` },
       })),
       ...Array.from({ length: 23 }, (_, i) => ({
-        src: `/asset/medipulse${i + 1}.png`,
+        src: `/asset/Medipulse${i + 1}.png`,
+        fallbacks: [`/asset/medipulse${i + 1}.png`, '/asset/Medipulse.png'],
         modeKey: 'mockup',
         label: { en: `Mockup ${i + 1}`, id: `Mockup ${i + 1}` },
       })),
       ...Array.from({ length: 22 }, (_, i) => ({
-        src: `/asset/implementasi/${i + 1}.png`,
+        src: `/asset/Implementasi/${i + 1}.png`,
+        fallbacks: [`/asset/implementasi/${i + 1}.png`, '/asset/Medipulse.png'],
         modeKey: 'implementation',
         label: { en: `Implementation ${i + 1}`, id: `Implementasi ${i + 1}` },
       })),
@@ -130,6 +133,45 @@ const TAB_ACCENT_COLORS = [
   'bg-[#FFE082]',
   'bg-[#D6C6E1]',
 ]
+
+/* ============================================================
+   KOMPONEN GAMBAR DENGAN FALLBACK OTOMATIS
+   ============================================================ */
+function SmartAssetImage({
+  src,
+  fallbacks = [],
+  alt,
+  className = '',
+  loading,
+}) {
+  const candidates = useMemo(
+    () => Array.from(new Set([src, ...fallbacks].filter(Boolean))),
+    [src, fallbacks]
+  )
+  const [attemptIndex, setAttemptIndex] = useState(0)
+
+  useEffect(() => {
+    setAttemptIndex(0)
+  }, [candidates])
+
+  const activeSrc = candidates[attemptIndex] || src
+
+  const handleError = () => {
+    if (attemptIndex < candidates.length - 1) {
+      setAttemptIndex((prev) => prev + 1)
+    }
+  }
+
+  return (
+    <img
+      src={activeSrc}
+      alt={alt}
+      className={className}
+      loading={loading}
+      onError={handleError}
+    />
+  )
+}
 
 /* ============================================================
    KOMPONEN KECIL REUSABLE (lokal dalam file ini)
@@ -296,6 +338,7 @@ export default function Home() {
   }
 
   const mainPreviewSrc = currentGalleryItem?.src || activeBookProject.image
+  const mainPreviewFallbacks = currentGalleryItem?.fallbacks || []
   const mainPreviewLabel =
     currentGalleryItem?.label?.[langKey] || activeBookProject.title
 
@@ -505,8 +548,9 @@ export default function Home() {
                               className="w-full h-full block cursor-zoom-in group focus:outline-none"
                               aria-label="Zoom project image"
                             >
-                              <img
+                              <SmartAssetImage
                                 src={mainPreviewSrc}
+                                fallbacks={mainPreviewFallbacks}
                                 alt={mainPreviewLabel}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               />
@@ -579,8 +623,9 @@ export default function Home() {
                                           : 'opacity-65 hover:opacity-95 bg-[#FFF8E7]'
                                       }`}
                                     >
-                                      <img
+                                      <SmartAssetImage
                                         src={item.src}
+                                        fallbacks={item.fallbacks}
                                         alt={
                                           item.label?.[langKey] ||
                                           `Thumb ${item.realIndex + 1}`
@@ -862,7 +907,7 @@ export default function Home() {
             className="relative max-w-5xl max-h-[88vh] w-full flex items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            <SmartAssetImage
               src={lightboxImage}
               alt="Preview"
               className="max-w-full max-h-[88vh] w-auto h-auto object-contain rounded-lg shadow-2xl border-2 sm:border-4 border-[#FFF8E7] bg-white"
